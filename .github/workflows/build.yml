@@ -2,37 +2,41 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Depoyu Cek
+        uses: actions/checkout@v4
 
-      - name: Cache Buildozer Global
-        uses: actions/cache@v4
+      - name: Python 3.10 Kur
+        uses: actions/setup-python@v5
         with:
-          path: .buildozer_global
-          key: buildozer-global-${{ hashFiles('buildozer.spec') }}
+          python-version: '3.10'
 
-      - name: Cache Buildozer App
-        uses: actions/cache@v4
-        with:
-          path: .buildozer
-          key: ${{ runner.os }}-buildozer-${{ hashFiles('buildozer.spec') }}
+      - name: Sistem Paketlerini ve Java 17 Kur
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            git zip unzip openjdk-17-jdk autoconf libtool pkg-config \
+            zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo6 \
+            cmake libffi-dev libssl-dev automake gettext
 
-      - name: Build APK with Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          buildozer_version: master
-          command: buildozer android debug
+      - name: Buildozer ve Cython Kur
+        run: |
+          pip install --upgrade pip
+          pip install buildozer==1.5.0 cython==0.29.36 virtualenv
 
-      - name: Upload APK Artifact
+      - name: APK Derle
+        run: |
+          yes | buildozer -v android debug
+
+      - name: APK Dosyasini Yukle
         uses: actions/upload-artifact@v4
         with:
           name: afad-sos-apk
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
